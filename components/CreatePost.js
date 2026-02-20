@@ -1,16 +1,30 @@
 'use client';
 
 import { useState } from 'react';
+import { useAuth } from './AuthProvider';
 
 export default function CreatePost({ onClose, onPostCreated }) {
   const [caption, setCaption] = useState('');
   const [image, setImage] = useState(null);
   const [preview, setPreview] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const { user } = useAuth();
 
   const handleImageChange = (e) => {
     const file = e.target.files[0];
     if (file) {
+      if (!file.type.startsWith('image/')) {
+        setError('Please select an image file');
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        setError('Image must be less than 5MB');
+        return;
+      }
+
       setImage(file);
+      setError('');
       
       // Create preview
       const reader = new FileReader();
@@ -25,25 +39,30 @@ export default function CreatePost({ onClose, onPostCreated }) {
     e.preventDefault();
     
     if (!caption || !image) {
-      alert('Caption and image are required');
+      setError('Caption and image are required');
       return;
     }
 
-    // Simulate post creation
-    const newPost = {
-      id: Date.now(),
-      caption,
-      imageUrl: preview,
-      author: {
-        id: '1',
-        name: 'User Name'
-      },
-      timeAgo: 'just now',
-      likesCount: 0,
-      isOwner: true
-    };
+    setLoading(true);
 
-    onPostCreated(newPost);
+    // Simulate post creation
+    setTimeout(() => {
+      const newPost = {
+        id: Date.now(),
+        caption,
+        imageUrl: preview,
+        author: {
+          id: user.id,
+          name: user.name
+        },
+        timeAgo: 'just now',
+        likesCount: 0,
+        isOwner: true
+      };
+
+      onPostCreated(newPost);
+      setLoading(false);
+    }, 500);
   };
 
   return (
@@ -60,6 +79,12 @@ export default function CreatePost({ onClose, onPostCreated }) {
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
+          {error && (
+            <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded">
+              {error}
+            </div>
+          )}
+
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Caption
@@ -101,14 +126,16 @@ export default function CreatePost({ onClose, onPostCreated }) {
               type="button"
               onClick={onClose}
               className="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50"
+              disabled={loading}
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+              disabled={loading}
+              className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              Post
+              {loading ? 'Posting...' : 'Post'}
             </button>
           </div>
         </form>

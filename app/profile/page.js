@@ -4,12 +4,7 @@ import { useState } from 'react';
 import Navbar from '@/components/Navbar';
 import PostCard from '@/components/PostCard';
 import ProfileCard from '@/components/ProfileCard';
-
-// Mock user data
-const mockUser = {
-  name: 'User Name',
-  email: 'user@example.com'
-};
+import { useAuth } from '@/components/AuthProvider';
 
 // Mock posts
 const mockPosts = [
@@ -29,13 +24,14 @@ const mockPosts = [
 
 export default function ProfilePage() {
   const [posts] = useState(mockPosts);
+  const { user } = useAuth();
 
   return (
     <div className="min-h-screen bg-gray-50">
       <Navbar />
 
       <main className="max-w-2xl mx-auto px-4 py-8 space-y-6">
-        <ProfileCard user={mockUser} postsCount={posts.length} />
+        {user && <ProfileCard user={user} postsCount={posts.length} />}
 
         <div>
           <h2 className="text-2xl font-bold text-gray-900 mb-6">My Posts</h2>
