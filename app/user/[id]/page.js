@@ -1,15 +1,20 @@
+'use client';
+
+import { useState } from 'react';
+import Navbar from '@/components/Navbar';
+import PostCard from '@/components/PostCard';
+
 export default function UserPage({ params }) {
+  const mockUser = {
+    name: `User ${params.id}`,
+    id: params.id
+  };
+
+  const [posts] = useState([]);
+
   return (
     <div className="min-h-screen bg-gray-50">
-      <nav className="bg-white border-b border-gray-200 sticky top-0 z-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            <div className="text-xl font-bold text-gray-900">
-              📸 PostingApp
-            </div>
-          </div>
-        </div>
-      </nav>
+      <Navbar />
 
       <main className="max-w-2xl mx-auto px-4 py-8 space-y-6">
         <div className="bg-white border border-gray-200 rounded-lg p-6">
@@ -18,9 +23,9 @@ export default function UserPage({ params }) {
               {params.id.charAt(0).toUpperCase()}
             </div>
             <div className="flex-1">
-              <h2 className="text-2xl font-bold text-gray-900">User {params.id}</h2>
+              <h2 className="text-2xl font-bold text-gray-900">{mockUser.name}</h2>
               <div className="mt-2 flex gap-4 text-sm text-gray-500">
-                <span>0 posts</span>
+                <span>{posts.length} {posts.length === 1 ? 'post' : 'posts'}</span>
               </div>
             </div>
           </div>
@@ -28,9 +33,17 @@ export default function UserPage({ params }) {
 
         <div>
           <h2 className="text-2xl font-bold text-gray-900 mb-6">Posts</h2>
-          <div className="text-center py-12">
-            <p className="text-gray-500 text-lg">No posts</p>
-          </div>
+          {posts.length === 0 ? (
+            <div className="text-center py-12">
+              <p className="text-gray-500 text-lg">No posts</p>
+            </div>
+          ) : (
+            <div className="space-y-6">
+              {posts.map((post) => (
+                <PostCard key={post.id} post={post} />
+              ))}
+            </div>
+          )}
         </div>
       </main>
     </div>
