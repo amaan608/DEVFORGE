@@ -33,23 +33,21 @@ Each level is in a separate Git branch:
 
 Start with `level-1` and work your way up. Each level builds upon the previous one.
 
-## Current Level: Level 1
+## Current Level: Level 2
 
-### What's in Level 1?
-- Basic Next.js project structure  
-- Placeholder pages for all routes:
-  - Home (`/`)
-  - Feed (`/feed`)
-  - Login (`/login`)
-  - Register (`/register`)
-  - Profile (`/profile`)
-  - User (`/user/[id]`)
-- No styling or components yet
-- Simple text-based pages
+### What's in Level 2?
+- Tailwind CSS integrated and configured
+- Styled home page with hero section
+- Styled login and register forms
+- Styled feed page with navbar
+- Styled profile and user pages
+- Responsive design with modern UI
+- No functionality yet - just beautiful UI!
 
 ### What's Next?
-In Level 2, we'll add:
-- Tailwind CSS for styling
-- Basic layout and navigation
-- Styled pages with better UI
+In Level 3, we'll add:
+- Reusable components (Navbar, PostCard, etc.)
+- Client-side state management
+- Interactive features
+- Modal dialogs
 

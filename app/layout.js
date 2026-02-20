@@ -1,3 +1,5 @@
+import "./globals.css";
+
 export const metadata = {
   title: "PostingApp",
   description: "A social media posting platform",
