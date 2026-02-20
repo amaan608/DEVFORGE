@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { useAuth } from './AuthProvider';
 
 export default function CreatePost({ onClose, onPostCreated }) {
   const [caption, setCaption] = useState('');
@@ -9,7 +8,6 @@ export default function CreatePost({ onClose, onPostCreated }) {
   const [preview, setPreview] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const { user } = useAuth();
 
   const handleImageChange = (e) => {
     const file = e.target.files[0];
@@ -35,7 +33,7 @@ export default function CreatePost({ onClose, onPostCreated }) {
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     
     if (!caption || !image) {
@@ -44,25 +42,30 @@ export default function CreatePost({ onClose, onPostCreated }) {
     }
 
     setLoading(true);
+    setError('');
 
-    // Simulate post creation
-    setTimeout(() => {
-      const newPost = {
-        id: Date.now(),
-        caption,
-        imageUrl: preview,
-        author: {
-          id: user.id,
-          name: user.name
-        },
-        timeAgo: 'just now',
-        likesCount: 0,
-        isOwner: true
-      };
+    try {
+      const formData = new FormData();
+      formData.append('caption', caption);
+      formData.append('image', image);
 
-      onPostCreated(newPost);
+      const res = await fetch('/api/posts', {
+        method: 'POST',
+        body: formData,
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to create post');
+      }
+
+      onPostCreated(data.post);
+    } catch (err) {
+      setError(err.message);
+    } finally {
       setLoading(false);
-    }, 500);
+    }
   };
 
   return (

@@ -1,50 +1,80 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useSession } from 'next-auth/react';
+import { useRouter } from 'next/navigation';
 import PostCard from '@/components/PostCard';
 import CreatePost from '@/components/CreatePost';
 import Navbar from '@/components/Navbar';
 
-// Mock data
-const initialPosts = [
-  {
-    id: 1,
-    caption: 'Beautiful sunset at the beach! 🌅',
-    imageUrl: '/placeholder-post.jpg',
-    author: {
-      id: '2',
-      name: 'Jane Doe'
-    },
-    timeAgo: '2 hours ago',
-    likesCount: 42,
-    isOwner: false
-  },
-  {
-    id: 2,
-    caption: 'Having a great time with friends! 🎉',
-    imageUrl: '/placeholder-post2.jpg',
-    author: {
-      id: '3',
-      name: 'John Smith'
-    },
-    timeAgo: '5 hours ago',
-    likesCount: 28,
-    isOwner: false
-  }
-];
-
 export default function FeedPage() {
-  const [posts, setPosts] = useState(initialPosts);
+  const { data: session, status } = useSession();
+  const router = useRouter();
+  const [posts, setPosts] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [showCreateModal, setShowCreateModal] = useState(false);
+
+  // Redirect if not authenticated
+  useEffect(() => {
+    if (status === 'unauthenticated') {
+      router.push('/login');
+    }
+  }, [status, router]);
+
+  // Fetch posts
+  useEffect(() => {
+    fetchPosts();
+  }, []);
+
+  const fetchPosts = async () => {
+    try {
+      const res = await fetch('/api/posts');
+      const data = await res.json();
+      setPosts(data.posts || []);
+    } catch (error) {
+      console.error('Failed to fetch posts:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handlePostCreated = (newPost) => {
     setPosts([newPost, ...posts]);
     setShowCreateModal(false);
   };
 
+  const handlePostDeleted = (postId) => {
+    setPosts(posts.filter((post) => post.id !== postId));
+  };
+
+  const handleLikeToggle = (postId, updatedLikes, likesCount) => {
+    setPosts(
+      posts.map((post) =>
+        post.id === postId
+          ? { ...post, likes: updatedLikes, likesCount }
+          : post
+      )
+    );
+  };
+
+  if (status === 'loading' || loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
+          <p className="mt-4 text-gray-600">Loading...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!session) {
+    return null;
+  }
+
   return (
     <div className="min-h-screen bg-gray-50">
-      <Navbar onCreatePost={() => setShowCreateModal(true)} showCreateButton={true} />
+      <Navbar onCreatePost={() => setShowCreateModal(true)} />
 
       <main className="max-w-2xl mx-auto px-4 py-8">
         <div className="mb-6 flex justify-between items-center">
@@ -65,7 +95,13 @@ export default function FeedPage() {
         ) : (
           <div className="space-y-6">
             {posts.map((post) => (
-              <PostCard key={post.id} post={post} />
+              <PostCard
+                key={post.id}
+                post={post}
+                currentUserId={session.user.id}
+                onDelete={handlePostDeleted}
+                onLikeToggle={handleLikeToggle}
+              />
             ))}
           </div>
         )}

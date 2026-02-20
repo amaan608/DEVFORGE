@@ -33,34 +33,57 @@ Each level is in a separate Git branch:
 
 Start with `level-1` and work your way up. Each level builds upon the previous one.
 
-## Current Level: Level 4
+## Current Level: Level 5
 
-### What's in Level 4?
-- ✅ **Complete Frontend** - All UI features ready!
-- ✅ **AuthProvider**: Mock authentication context (ready for Level 5 backend)
-- ✅ **Enhanced Components**:
-  - Form validation and error handling
-  - Loading states on all forms
-  - Better user feedback
-  - Image upload with validation (size/type checking)
-- ✅ **All Pages Working**:
-  - Home page with hero
-  - Login/Register with validation
-  - Feed with create post modal
-  - Profile page
-  - User pages
-- ✅ **Polish & UX**:
-  - Loading indicators
-  - Error messages
-  - Disabled states
-  - Smooth transitions
-- 🎓 **Frontend Complete!** Ready for backend in Level 5
+### What's in Level 5?
+- 🎉 **FULL-STACK APPLICATION COMPLETE!**
+- ✅ **NextAuth Authentication**:
+  - Real user registration and login
+  - JWT-based sessions  
+  - Protected routes
+  - Secure password hashing with bcrypt
+- ✅ **MongoDB Database**:
+  - User model with validation
+  - Post model with relationships
+  - Optimized queries with population
+- ✅ **Cloudinary Integration**:  
+  - Image uploads to cloud storage
+  - Image deletion on post delete
+  - Secure API credentials
+- ✅ **Complete API Routes**:
+  - `POST /api/register` - User registration
+  - `POST /api/auth/[...nextauth]` - NextAuth handlers
+  - `GET /api/posts` - Fetch all posts
+  - `POST /api/posts` - Create post with image
+  - `DELETE /api/posts/[id]` - Delete post
+  - `PATCH /api/posts/[id]/like` - Like/unlike post
+- ✅ **Full Features**:
+  - User authentication flow
+  - Create posts with image uploads
+  - Like/unlike posts  
+  - Delete your own posts
+  - View user profiles
+  - Real-time updates
+  - Error handling & validation
 
-### What's Next?
-In Level 5, we'll add:
-- Real NextAuth authentication
-- MongoDB database integration
-- Cloudinary for image uploads
-- API routes for all CRUD operations
-- Full backend functionality!
+### Setup Instructions
+
+1. **Install dependencies**:
+   ```bash
+   npm install
+   ```
+
+2. **Setup environment variables**:
+   Copy `.env.local.example` to `.env.local` and fill in:
+   - MongoDB connection string (get from MongoDB Atlas)
+   - NextAuth secret (generate with: `openssl rand -base64 32`)
+   - Cloudinary credentials (get from Cloudinary dashboard)
+
+3. **Run development server**:
+   ```bash
+   npm run dev
+   ```
+
+### 🎓 Workshop Complete!
+You've built a complete full-stack social media application with Next.js, MongoDB, NextAuth, and Cloudinary!
 

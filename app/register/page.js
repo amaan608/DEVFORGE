@@ -14,21 +14,31 @@ export default function RegisterPage() {
   const [loading, setLoading] = useState(false);
   const router = useRouter();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
     setLoading(true);
 
-    // Simulate registration delay
-    setTimeout(() => {
-      // Mock validation
-      if (formData.name && formData.email && formData.password.length >= 6) {
-        router.push('/login');
-      } else {
-        setError('Please fill in all fields correctly');
+    try {
+      const res = await fetch('/api/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.error || 'Registration failed');
       }
+
+      // Redirect to login page
+      router.push('/login?registered=true');
+    } catch (err) {
+      setError(err.message);
+    } finally {
       setLoading(false);
-    }, 500);
+    }
   };
 
   return (
@@ -39,7 +49,7 @@ export default function RegisterPage() {
             Create your account
           </h2>
           <p className="mt-2 text-center text-sm text-gray-600">
-            Join PostingApp today
+            Join our posting platform
           </p>
         </div>
 
@@ -60,7 +70,6 @@ export default function RegisterPage() {
                 type="text"
                 required
                 className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                placeholder="Enter your name"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
               />
@@ -76,7 +85,6 @@ export default function RegisterPage() {
                 required
                 className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                 placeholder="Enter your email"
-                value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
               />
             </div>
@@ -92,7 +100,6 @@ export default function RegisterPage() {
                 minLength={6}
                 className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                 placeholder="Enter your password"
-                value={formData.password}
                 onChange={(e) => setFormData({ ...formData, password: e.target.value })}
               />
               <p className="mt-1 text-sm text-gray-500">
@@ -110,9 +117,9 @@ export default function RegisterPage() {
           </button>
 
           <p className="text-center text-sm text-gray-600">
-            Already have an account?{" "}
+            Already have an account?{' '}
             <Link href="/login" className="font-medium text-blue-600 hover:text-blue-500">
-              Sign in
+              Sign in' '
             </Link>
           </p>
         </form>

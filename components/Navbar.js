@@ -1,12 +1,12 @@
 'use client';
 
+import { signOut, useSession } from 'next-auth/react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useAuth } from './AuthProvider';
 
-export default function Navbar({ onCreatePost, showCreateButton = false }) {
+export default function Navbar({ onCreatePost }) {
+  const { data: session } = useSession();
   const router = useRouter();
-  const { user } = useAuth();
 
   return (
     <nav className="bg-white border-b border-gray-200 sticky top-0 z-10">
@@ -17,29 +17,29 @@ export default function Navbar({ onCreatePost, showCreateButton = false }) {
           </Link>
 
           <div className="flex items-center space-x-4">
-            {showCreateButton && (
-              <button
-                onClick={onCreatePost}
-                className="px-4 py-2 text-sm font-medium text-blue-600 hover:text-blue-700"
-              >
-                + Create
-              </button>
-            )}
-
-            {user && (
-              <div className="flex items-center space-x-3">
-                <div className="text-sm cursor-pointer hover:opacity-50 transition-opacity" onClick={() => router.push('/profile')}>
-                  <p className="font-medium text-gray-900">{user.name}</p>
-                  <p className="text-gray-500">{user.email}</p>
-                </div>
-
+            {session && (
+              <>
                 <button
-                  onClick={() => router.push('/login')}
-                  className="px-4 py-2 text-sm font-medium text-red-600 hover:text-red-700 border border-red-200 rounded-lg hover:bg-red-50"
+                  onClick={onCreatePost}
+                  className="px-4 py-2 text-sm font-medium text-blue-600 hover:text-blue-700"
                 >
-                  Sign out
+                  + Create
                 </button>
-              </div>
+
+                <div className="flex items-center space-x-3">
+                  <div className="text-sm cursor-pointer hover:opacity-50 transition-opacity" onClick={() => router.push('/profile')}>
+                    <p className="font-medium text-gray-900">{session.user.name}</p>
+                    <p className="text-gray-500">{session.user.email}</p>
+                  </div>
+
+                  <button
+                    onClick={() => signOut({ callbackUrl: '/login' })}
+                    className="px-4 py-2 text-sm font-medium text-red-600 hover:text-red-700 border border-red-200 rounded-lg hover:bg-red-50"
+                  >
+                    Sign out
+                  </button>
+                </div>
+              </>
             )}
           </div>
         </div>
